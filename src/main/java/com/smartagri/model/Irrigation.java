@@ -3,10 +3,11 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 @Entity
+@Table(indexes = @Index(name="idx_watering_date", columnList="watering_date"))
 public class Irrigation {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
     @Column(nullable=false) private String fieldName;
-    @Column(nullable=false) private LocalDate wateringDate;
+    @Column(name="watering_date", nullable=false) private LocalDate wateringDate;
     @Column(nullable=false, precision=14, scale=2) private BigDecimal litres;
     @Column(nullable=false) private Integer durationMinutes;
     public Long getId() { return id; }

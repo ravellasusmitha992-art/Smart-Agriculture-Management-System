@@ -11,6 +11,9 @@ public class ExpenseService {
     private final ExpenseRepository repository;
     public ExpenseService(ExpenseRepository repository) { this.repository = repository; }
     public List<Expense> list() { return repository.findAllByOrderByExpenseDateDescIdDesc(); }
+    public List<Expense> between(LocalDate from, LocalDate to) {
+        return repository.findByExpenseDateBetweenOrderByExpenseDateDescIdDesc(from, to);
+    }
     public Expense get(Long id) { return repository.findById(id).orElseThrow(); }
     @Transactional
     public Expense save(Long id, String description, LocalDate expenseDate, BigDecimal amount, String category) {

@@ -3,10 +3,11 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 @Entity
+@Table(indexes = @Index(name="idx_expense_date", columnList="expense_date"))
 public class Expense {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
     @Column(nullable=false) private String description;
-    @Column(nullable=false) private LocalDate expenseDate;
+    @Column(name="expense_date", nullable=false) private LocalDate expenseDate;
     @Column(nullable=false, precision=14, scale=2) private BigDecimal amount;
     @Column(nullable=false) private String category;
     public Long getId() { return id; }
