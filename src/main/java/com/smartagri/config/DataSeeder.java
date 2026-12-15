@@ -1,6 +1,7 @@
 package com.smartagri.config;
 import com.smartagri.model.*; import com.smartagri.repo.*; import org.springframework.boot.CommandLineRunner; import org.springframework.context.annotation.Bean; import org.springframework.context.annotation.Configuration;
 @Configuration
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="app.demo-data", havingValue="true")
 public class DataSeeder {
  @Bean CommandLineRunner seed(FarmerRepository farmers,CropRepository crops,InventoryRepository inventory,FarmTaskRepository tasks){
   return args -> {
