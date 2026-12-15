@@ -16,6 +16,13 @@ public class FarmSale {
         this.cropName=cropName;this.buyer=buyer;this.saleDate=saleDate;
         this.quantityKg=quantityKg;this.pricePerKg=pricePerKg;
     }
+    public void revise(String cropName,String buyer,LocalDate saleDate,BigDecimal quantityKg,BigDecimal pricePerKg){
+        this.cropName=cropName;
+        this.buyer=buyer;
+        this.saleDate=saleDate;
+        this.quantityKg=quantityKg;
+        this.pricePerKg=pricePerKg;
+    }
     public Long getId(){return id;}
     public String getCropName(){return cropName;}
     public String getBuyer(){return buyer;}

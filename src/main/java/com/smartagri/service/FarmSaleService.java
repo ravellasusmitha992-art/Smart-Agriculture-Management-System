@@ -14,5 +14,13 @@ public class FarmSaleService {
     @Transactional(readOnly=true) public List<FarmSale> list(ReportPeriod period){
         return repository.findBySaleDateBetweenOrderBySaleDateDescIdDesc(period.from(),period.to());
     }
+    @Transactional(readOnly=true) public FarmSale find(Long id){
+        return repository.findById(id).orElseThrow();
+    }
+    @Transactional public FarmSale revise(Long id,SaleInput input){
+        FarmSale sale=repository.findById(id).orElseThrow();
+        sale.revise(input.crop(),input.buyer(),input.date(),input.quantityKg(),input.pricePerKg());
+        return sale;
+    }
     @Transactional public void delete(Long id){repository.delete(repository.findById(id).orElseThrow());}
 }

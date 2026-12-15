@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correct sale</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="main"><header class="topbar"><h1>Correct sale</h1><a th:href="@{/sales}">Cancel</a></header>
+<section class="panel"><form method="post" th:action="@{/sales/{id}/edit(id=${sale.id})}" class="form-grid">
+<label>Crop<input name="crop" required maxlength="200" th:value="${sale.cropName}"></label>
+<label>Buyer<input name="buyer" required maxlength="200" th:value="${sale.buyer}"></label>
+<label>Date<input type="date" name="date" required th:value="${sale.saleDate}"></label>
+<label>Quantity (kg)<input type="number" name="quantityKg" required min="0.01" max="99999999.99" step="0.01" th:value="${sale.quantityKg}"></label>
+<label>Price (INR/kg)<input type="number" name="pricePerKg" required min="0.01" max="99999999.99" step="0.01" th:value="${sale.pricePerKg}"></label>
+<button class="btn primary">Save correction</button></form></section></main></body></html>
