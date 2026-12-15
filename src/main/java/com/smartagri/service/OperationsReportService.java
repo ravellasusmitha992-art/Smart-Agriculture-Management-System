@@ -30,9 +30,7 @@ public class OperationsReportService {
 
     @Transactional(readOnly = true)
     public Report summarize(LocalDate from, LocalDate to) {
-        if (from == null || to == null || from.isAfter(to)) {
-            throw new IllegalArgumentException("Start date must be on or before end date");
-        }
+        new ReportPeriod(from, to);
         var watering = irrigation.between(from, to);
         var spending = expenses.between(from, to);
         long overdue = tasks.findAll().stream().filter(task -> overdue(task, to)).count();
