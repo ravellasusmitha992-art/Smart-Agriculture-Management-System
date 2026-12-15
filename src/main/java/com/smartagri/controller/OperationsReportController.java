@@ -2,12 +2,10 @@ package com.smartagri.controller;
 
 import com.smartagri.service.OperationsReportService;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
-import java.util.Map;
 
 @Controller
 public class OperationsReportController {
@@ -23,10 +21,9 @@ public class OperationsReportController {
 
     @GetMapping("/api/operations")
     @ResponseBody
-    public ResponseEntity<?> api(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
+    public OperationsReportService.Report api(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to) {
-        try { return ResponseEntity.ok(report(from, to)); }
-        catch (IllegalArgumentException ex) { return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage())); }
+        return report(from, to);
     }
 
     private OperationsReportService.Report report(LocalDate from, LocalDate to) {

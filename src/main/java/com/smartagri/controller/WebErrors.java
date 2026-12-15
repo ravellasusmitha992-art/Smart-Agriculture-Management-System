@@ -21,6 +21,13 @@ public class WebErrors {
     public org.springframework.web.servlet.ModelAndView missing(Model model, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
         return error(HttpStatus.NOT_FOUND, "The requested record no longer exists.", model, request, response);
     }
+    @ExceptionHandler({org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public org.springframework.web.servlet.ModelAndView invalidParameter(Model model, jakarta.servlet.http.HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
+        return error(HttpStatus.BAD_REQUEST, "A required parameter is missing or invalid", model, request, response);
+    }
     private org.springframework.web.servlet.ModelAndView error(HttpStatus status, String message, Model model, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
         if (request.getServletPath().startsWith("/api/") || request.getRequestURI().startsWith(request.getContextPath()+"/api/")) {
             response.setStatus(status.value());
