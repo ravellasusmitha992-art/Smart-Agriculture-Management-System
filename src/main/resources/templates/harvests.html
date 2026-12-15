@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harvest register</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harvest register</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script></head>
 <body><main class="main">
 <header class="topbar"><h1>Harvest register</h1><a th:href="@{/dashboard}">Dashboard</a></header>
 <section class="panel"><h2>Record harvest</h2>
@@ -12,9 +12,9 @@
 <label>Rejected kg <input name="rejected" type="number" min="0" step="0.01" value="0" required></label>
 <button class="btn primary">Save batch</button></form></section>
 <section class="panel"><h2>Yield summary</h2>
-<form method="get" th:action="@{/harvests}" class="form-grid">
+<form method="get" th:action="@{/harvests}" class="form-grid" data-report-filter>
 <label>From <input type="date" name="from" required th:value="${period.from}"></label>
-<label>To <input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button></form>
+<label>To <input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button><p data-range-message role="status" aria-live="polite"></p></form>
 <p><a th:href="@{/api/exports/harvests(from=${period.from},to=${period.to})}">Download CSV</a></p>
 <p>Total kg: <strong th:text="${register.totalKg}"></strong></p><p>Marketable kg: <strong th:text="${register.marketableKg}"></strong></p>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Crop</th><th>Field</th><th>Total kg</th><th>Rejected kg</th><th>Marketable kg</th></tr></thead>
