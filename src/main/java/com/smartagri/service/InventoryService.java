@@ -12,12 +12,17 @@ public class InventoryService {
     public InventoryItem get(Long id) { return repository.findById(id).orElseThrow(); }
     @Transactional
     public InventoryItem save(Long id, String itemName, String category, Integer quantity, String unit, Integer reorderLevel) {
+        String name = InputRules.required(itemName, "itemName");
+        String group = InputRules.choice(category, "category", "Seeds", "Fertilizer", "Pesticide", "Equipment", "Other");
+        int stock = InputRules.nonnegative(quantity, "quantity");
+        String measure = InputRules.required(unit, "unit");
+        int threshold = InputRules.nonnegative(reorderLevel, "reorderLevel");
         InventoryItem record = id == null ? new InventoryItem() : get(id);
-        record.setItemName(InputRules.required(itemName, "itemName"));
-        record.setCategory(InputRules.choice(category, "category", "Seeds", "Fertilizer", "Pesticide", "Equipment", "Other"));
-        record.setQuantity(InputRules.nonnegative(quantity, "quantity"));
-        record.setUnit(InputRules.required(unit, "unit"));
-        record.setReorderLevel(InputRules.nonnegative(reorderLevel, "reorderLevel"));
+        record.setItemName(name);
+        record.setCategory(group);
+        record.setQuantity(stock);
+        record.setUnit(measure);
+        record.setReorderLevel(threshold);
         return repository.save(record);
     }
     @Transactional
