@@ -33,6 +33,13 @@ public class HarvestService {
     }
     @Transactional(readOnly=true)
     public Harvest get(Long id) { return repository.findById(id).orElseThrow(); }
+    @Transactional
+    public LocalDate delete(Long id) {
+        var batch=get(id);
+        var date=batch.getHarvestDate();
+        repository.delete(batch);
+        return date;
+    }
     private boolean validWeight(BigDecimal value) {
         return value != null && value.signum() >= 0 && value.scale() <= 2 && value.compareTo(LIMIT) <= 0;
     }

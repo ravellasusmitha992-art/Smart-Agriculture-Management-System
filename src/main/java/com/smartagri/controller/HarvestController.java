@@ -14,10 +14,11 @@ public class HarvestController {
     public HarvestController(HarvestService service) { this.service = service; }
     @GetMapping("/harvests")
     public String page(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
-                       @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+                       @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, @RequestParam(required=false) Long edit, Model model) {
         var period = period(from,to);
         model.addAttribute("period",period);
         model.addAttribute("register",service.register(period));
+        if(edit!=null) model.addAttribute("editing",service.get(edit));
         return "harvests";
     }
     @GetMapping("/api/harvests") @ResponseBody
@@ -26,10 +27,15 @@ public class HarvestController {
         return service.register(period(from,to));
     }
     @PostMapping("/harvests")
-    public String record(@RequestParam String crop, @RequestParam String field,
+    public String record(@RequestParam(required=false) Long id, @RequestParam String crop, @RequestParam String field,
                          @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate date,
                          @RequestParam BigDecimal total, @RequestParam BigDecimal rejected) {
-        service.record(crop,field,date,total,rejected);
+        service.save(id,crop,field,date,total,rejected);
+        return "redirect:/harvests?from=" + date + "&to=" + date;
+    }
+    @PostMapping("/harvests/delete/{id}")
+    public String delete(@PathVariable Long id) {
+        var date=service.delete(id);
         return "redirect:/harvests?from=" + date + "&to=" + date;
     }
     private ReportPeriod period(LocalDate from, LocalDate to) {
