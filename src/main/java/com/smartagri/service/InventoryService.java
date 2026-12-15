@@ -1,13 +1,18 @@
 package com.smartagri.service;
 import com.smartagri.model.InventoryItem;
 import com.smartagri.repo.InventoryRepository;
+import com.smartagri.repo.InventoryWriteLock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 @Service
 public class InventoryService {
     private final InventoryRepository repository;
-    public InventoryService(InventoryRepository repository) { this.repository = repository; }
+    private final InventoryWriteLock lock;
+    public InventoryService(InventoryRepository repository, InventoryWriteLock lock) {
+        this.repository = repository;
+        this.lock = lock;
+    }
     public List<InventoryItem> list() { return repository.findAll(); }
     public InventoryItem get(Long id) { return repository.findById(id).orElseThrow(); }
     @Transactional
@@ -17,7 +22,7 @@ public class InventoryService {
         int stock = InputRules.nonnegative(quantity, "quantity");
         String measure = InputRules.required(unit, "unit");
         int threshold = InputRules.nonnegative(reorderLevel, "reorderLevel");
-        InventoryItem record = id == null ? new InventoryItem() : get(id);
+        InventoryItem record = id == null ? new InventoryItem() : lock.lockById(id).orElseThrow();
         record.setItemName(name);
         record.setCategory(group);
         record.setQuantity(stock);
@@ -26,5 +31,5 @@ public class InventoryService {
         return repository.save(record);
     }
     @Transactional
-    public void delete(Long id) { repository.delete(get(id)); }
+    public void delete(Long id) { repository.delete(lock.lockById(id).orElseThrow()); }
 }
