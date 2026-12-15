@@ -34,10 +34,11 @@ public class SecurityConfig {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/style.css", "/ui.js", "/images/**", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/logout").authenticated()
-                .requestMatchers(org.springframework.http.HttpMethod.POST, "/**").hasRole("ADMIN")
-                .anyRequest().authenticated())
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/**").authenticated()
+                .requestMatchers(org.springframework.http.HttpMethod.HEAD, "/**").authenticated()
+                .anyRequest().hasRole("ADMIN"))
             .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/dashboard", true).permitAll())
-            .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
+            .logout(logout -> logout.logoutSuccessUrl("/login?logout").invalidateHttpSession(true).deleteCookies("JSESSIONID"))
             .build();
     }
 }
