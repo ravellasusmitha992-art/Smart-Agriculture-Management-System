@@ -5,4 +5,6 @@ import java.util.List;
 
 public interface EquipmentServiceJobRepository extends JpaRepository<EquipmentServiceJob,Long> {
     List<EquipmentServiceJob> findByEquipmentIdOrderByDueDateAscIdAsc(Long equipmentId);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    java.util.Optional<EquipmentServiceJob> findByIdAndEquipmentId(Long id,Long equipmentId);
 }
