@@ -1,0 +1,11 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Field activities | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="main"><header class="topbar"><div><h1 th:text="${field.name}">Field</h1><p th:text="${field.code}"></p></div><a th:href="@{/fields}">Fields</a></header>
+<section class="panel" th:if="${canWrite and !field.archived}"><h2>Record work</h2><form class="form-grid" method="post" th:action="@{/fields/{id}/activities(id=${field.id})}">
+<label>Date <input type="date" name="date" required></label><label>Activity <select name="kind"><option>Preparation</option><option>Sowing</option><option>Weeding</option><option>Inspection</option><option>Harvest</option><option>Other</option></select></label>
+<label>Operator <input name="operator" maxlength="200" required></label><label>Notes <input name="notes" maxlength="200" required></label><button class="btn primary">Record activity</button></form></section>
+<section class="panel"><h2>Activity history</h2><form class="form-grid" method="get" th:action="@{/fields/{id}/activities(id=${field.id})}">
+<label>From <input name="from" type="date" required th:value="${period.from}"></label><label>To <input name="to" type="date" required th:value="${period.to}"></label><button class="btn">Filter</button></form>
+<p th:if="${#lists.isEmpty(rows)}">No recorded activities in this period.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Work</th><th>Operator</th><th>Notes</th></tr></thead>
+<tbody><tr th:each="row:${rows}"><td th:text="${row.activityDate}"></td><td th:text="${row.kind}"></td><td th:text="${row.operatorName}"></td><td th:text="${row.notes}"></td></tr></tbody></table></div></section>
+</main></body></html>
