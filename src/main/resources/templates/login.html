@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in | SmartAgri</title>
+  <link rel="stylesheet" th:href="@{/style.css(v=2)}">
+</head>
+<body class="login-bg">
+  <section class="login-scene" aria-label="SmartAgri farming">
+    <img class="login-scene-image" th:src="@{/images/login-farmer-sunset.webp}" alt="Farmers planting rice among green paddy fields at sunset" fetchpriority="high" decoding="async">
+  </section>
+  <main class="login-panel">
+    <section class="login-card" aria-label="Login">
+      <h1>Welcome Back</h1>
+      <p class="muted">Manage your farm with ease</p>
+      <form method="post" action="/login">
+        <label for="role">Select dashboard role</label>
+        <select id="role" name="role">
+          <option>Admin</option>
+          <option>Farmer</option>
+          <option>Agriculture Officer</option>
+          <option>Inventory Manager</option>
+          <option>Field Worker</option>
+        </select>
+        <button class="btn primary full" type="submit">Login</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
