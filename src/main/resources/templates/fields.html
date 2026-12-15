@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field register | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="main">
+<header class="topbar"><h1>Field register</h1><a th:href="@{/reports}">Back to reports</a></header>
+<section class="panel" th:if="${canWrite}">
+<h2 th:text="${editing != null ? 'Edit field' : 'Register field'}">Register field</h2>
+<form class="form-grid" method="post" th:action="@{/fields}">
+<input type="hidden" name="id" th:value="${editing != null ? editing.id : null}">
+<label>Code <input required maxlength="40" name="code" th:readonly="${editing != null}" th:value="${editing != null ? editing.code : null}"></label>
+<label>Name <input required maxlength="200" name="name" th:value="${editing != null ? editing.name : null}"></label>
+<label>Location <input maxlength="200" name="location" th:value="${editing != null ? editing.location : null}"></label>
+<label>Area (ha) <input required type="number" min="0.01" max="99999999.99" step="0.01" name="areaHectares" th:value="${editing != null ? editing.areaHectares : null}"></label>
+<label>Notes <input maxlength="200" name="notes" th:value="${editing != null ? editing.notes : null}"></label>
+<button class="btn primary">Save field</button><a th:href="@{/fields}">Cancel</a>
+</form></section>
+<section class="panel"><h2>Registered fields</h2>
+<form class="form-grid" method="get" th:action="@{/fields}"><label>Code or name <input name="search" th:value="${search}" maxlength="200"></label><button class="btn">Search</button><a th:href="@{/fields}">Clear</a></form>
+<p th:if="${#lists.isEmpty(rows)}">No matching fields.</p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Area (ha)</th><th>Notes</th><th>Action</th></tr></thead>
+<tbody><tr th:each="field:${rows}"><td th:text="${field.code}"></td><td th:text="${field.name}"></td><td th:text="${field.location}"></td><td th:text="${field.areaHectares}"></td><td th:text="${field.notes}"></td><td><a th:if="${canWrite}" th:href="@{/fields(edit=${field.id})}">Edit</a></td></tr></tbody></table></div></section>
+</main></body></html>
