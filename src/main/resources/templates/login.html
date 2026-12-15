@@ -14,15 +14,11 @@
     <section class="login-card" aria-label="Login">
       <h1>Welcome Back</h1>
       <p class="muted">Manage your farm with ease</p>
-      <form method="post" action="/login">
-        <label for="role">Select dashboard role</label>
-        <select id="role" name="role">
-          <option>Admin</option>
-          <option>Farmer</option>
-          <option>Agriculture Officer</option>
-          <option>Inventory Manager</option>
-          <option>Field Worker</option>
-        </select>
+      <form method="post" th:action="@{/login}">
+        <p th:if="${param.error}" role="alert">Invalid username or password.</p>
+        <p th:if="${param.logout}">You have signed out.</p>
+        <label for="username">Username</label><input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="btn primary full" type="submit">Login</button>
       </form>
     </section>
