@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harvest register</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="main">
+<header class="topbar"><h1>Harvest register</h1><a th:href="@{/dashboard}">Dashboard</a></header>
+<section class="panel"><h2>Record harvest</h2>
+<form th:if="${canWrite}" th:action="@{/harvests}" method="post" class="form-grid">
+<label>Crop <input name="crop" required maxlength="200"></label>
+<label>Field <input name="field" required maxlength="200"></label>
+<label>Harvest date <input name="date" type="date" required></label>
+<label>Total kg <input name="total" type="number" min="0.01" step="0.01" required></label>
+<label>Rejected kg <input name="rejected" type="number" min="0" step="0.01" value="0" required></label>
+<button class="btn primary">Save batch</button></form></section>
+<section class="panel"><h2>Yield summary</h2>
+<form method="get" th:action="@{/harvests}" class="form-grid">
+<label>From <input type="date" name="from" required th:value="${period.from}"></label>
+<label>To <input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button></form>
+<p>Total kg: <strong th:text="${register.totalKg}"></strong></p><p>Marketable kg: <strong th:text="${register.marketableKg}"></strong></p>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Crop</th><th>Field</th><th>Total kg</th><th>Rejected kg</th><th>Marketable kg</th></tr></thead>
+<tbody><tr th:each="batch : ${register.batches}"><td th:text="${batch.harvestDate}"></td><td th:text="${batch.cropName}"></td><td th:text="${batch.fieldName}"></td><td th:text="${batch.totalKg}"></td><td th:text="${batch.rejectedKg}"></td><td th:text="${batch.marketableKg}"></td></tr></tbody></table></div>
+<p th:if="${#lists.isEmpty(register.batches)}">No harvests in this period.</p></section></main></body></html>
