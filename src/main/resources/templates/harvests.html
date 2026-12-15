@@ -12,7 +12,7 @@
 <label>Total kg <input name="total" type="number" min="0.01" step="0.01" required th:value="${editing != null ? editing.totalKg : null}"></label>
 <label>Rejected kg <input name="rejected" type="number" min="0" step="0.01" required th:value="${editing != null ? editing.rejectedKg : 0}"></label>
 <button class="btn primary">Save batch</button><a th:if="${editing != null}" th:href="@{/harvests(from=${period.from},to=${period.to})}">Cancel</a></form></section>
-<section class="panel"><h2>Yield summary</h2>
+<section class="panel"><h2>Yield summary</h2><p><a th:href="@{/yield-quality(from=${period.from},to=${period.to})}">Crop quality breakdown</a></p>
 <form method="get" th:action="@{/harvests}" class="form-grid" data-report-filter>
 <label>From <input type="date" name="from" required th:value="${period.from}"></label>
 <label>To <input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button><p data-range-message role="status" aria-live="polite"></p></form>

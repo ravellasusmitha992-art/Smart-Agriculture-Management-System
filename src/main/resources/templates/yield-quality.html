@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harvest quality</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script></head>
+<body><main class="main"><header class="topbar"><h1>Harvest quality</h1><a th:href="@{/harvests}">Harvest register</a></header>
+<section class="panel"><form method="get" th:action="@{/yield-quality}" class="form-grid" data-report-filter>
+<label>From<input type="date" name="from" required th:value="${period.from}"></label><label>To<input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button><p data-range-message role="status"></p></form></section>
+<section class="panel"><h2>Crop breakdown</h2><p>Rejection percentage uses total rejected weight divided by total harvested weight for the selected period.</p>
+<div class="table-wrap"><table><thead><tr><th>Crop</th><th>Batches</th><th>Total kg</th><th>Rejected kg</th><th>Marketable kg</th><th>Rejected %</th></tr></thead>
+<tbody><tr th:each="row:${rows}"><td th:text="${row.crop}"></td><td th:text="${row.batches}"></td><td th:text="${row.totalKg}"></td><td th:text="${row.rejectedKg}"></td><td th:text="${row.marketableKg}"></td><td th:text="${row.rejectedPercent}"></td></tr></tbody></table></div><p th:if="${#lists.isEmpty(rows)}">No harvest data in this period.</p></section></main></body></html>
