@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soil observations</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script></head>
+<body><main class="main"><header class="topbar"><h1>Soil observations</h1><a th:href="@{/reports}">Reports</a></header>
+<section class="panel" th:if="${canWrite}"><h2>Record laboratory or field reading</h2><form method="post" th:action="@{/soil-observations}" class="form-grid">
+<label>Field<input name="field" required maxlength="200"></label><label>Sampling date<input type="date" name="date" required></label>
+<label>pH<input type="number" name="ph" min="0" max="14" step="0.01" required></label><label>Organic matter (%)<input type="number" name="organicMatter" min="0" max="100" step="0.01"></label>
+<label>Notes<input name="notes" maxlength="200"></label><button class="btn primary">Save reading</button></form></section>
+<section class="panel"><h2>Sample register</h2><form method="get" th:action="@{/soil-observations}" class="form-grid" data-report-filter>
+<label>From<input type="date" name="from" th:value="${period.from}" required></label><label>To<input type="date" name="to" th:value="${period.to}" required></label><button class="btn">Filter</button><p data-range-message role="status"></p></form>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Date</th><th>pH</th><th>Organic matter (%)</th><th>Notes</th><th th:if="${canWrite}">Action</th></tr></thead><tbody>
+<tr th:each="row:${rows}"><td th:text="${row.fieldName}"></td><td th:text="${row.sampleDate}"></td><td th:text="${row.ph}"></td><td th:text="${row.organicMatterPercent == null ? 'Not measured' : row.organicMatterPercent}"></td><td th:text="${row.notes}"></td><td th:if="${canWrite}"><form method="post" th:action="@{/soil-observations/{id}/delete(id=${row.id})}"><button class="delete">Delete</button></form></td></tr>
+</tbody></table></div><p th:if="${#lists.isEmpty(rows)}">No samples in the selected period.</p></section></main></body></html>
