@@ -4,6 +4,7 @@
 <body><main class="main"><h1>Farm insights</h1><a th:href="@{/dashboard}">Dashboard</a>
 <form id="insight-form"><label>Report <select id="insight-kind">
 <option value="buyer-concentration" data-dated="true">Buyer concentration</option>
+<option value="monthly-cash" data-dated="true">Monthly cash movement</option>
 </select></label><label>From <input type="date" id="insight-from" required></label><label>To <input type="date" id="insight-to" required></label><button type="submit">Run report</button></form>
 <p id="insight-status" role="status"></p><div id="insight-result"></div>
 <script th:src="@{/insights.js}" defer></script></main></body></html>
