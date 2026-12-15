@@ -936,7 +936,7 @@ td {
   font-weight: 700;
 }
 
-.login-card select {
+.login-card select, .login-card input {
   min-height: 48px;
   margin-bottom: 8px;
   font-size: 14px;
@@ -1134,7 +1134,7 @@ tbody tr:hover {
     font-size: clamp(20px, 6vw, 26px);
   }
 
-  .login-card select {
+  .login-card select, .login-card input {
     min-height: 44px;
     font-size: 12px;
   }
@@ -1339,3 +1339,7 @@ tbody tr:hover {
     overflow: visible;
   }
 }
+
+button.delete { background: transparent; border: 0; cursor: pointer; font: inherit; padding: 0; }
+.sidebar form button { width: 100%; text-align: left; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; }
