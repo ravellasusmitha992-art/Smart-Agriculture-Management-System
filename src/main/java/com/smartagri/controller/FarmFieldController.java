@@ -13,14 +13,20 @@ public class FarmFieldController {
     public FarmFieldController(FarmFieldService fields){this.fields=fields;}
 
     @GetMapping("/fields")
-    public String page(@RequestParam(defaultValue="") String search,@RequestParam(required=false) Long edit,Model model){
-        model.addAttribute("rows",fields.list(search));
+    public String page(@RequestParam(defaultValue="") String search,@RequestParam(defaultValue="false") boolean archived,@RequestParam(required=false) Long edit,Model model){
+        model.addAttribute("rows",fields.list(search,archived));
+        model.addAttribute("archived",archived);
         model.addAttribute("search",search);
         if(edit!=null) model.addAttribute("editing",fields.find(edit));
         return "fields";
     }
     @GetMapping("/api/fields") @ResponseBody
-    public List<FarmField> api(@RequestParam(defaultValue="") String search){return fields.list(search);}
+    public List<FarmField> api(@RequestParam(defaultValue="") String search,@RequestParam(defaultValue="false") boolean archived){return fields.list(search,archived);}
+    @PostMapping("/fields/{id}/archive")
+    public String archive(@PathVariable Long id,@RequestParam boolean archived){
+        fields.setArchived(id,archived);
+        return "redirect:/fields?archived="+archived;
+    }
 
     @PostMapping("/fields")
     public String save(@RequestParam(required=false) Long id,@RequestParam String code,@RequestParam String name,
