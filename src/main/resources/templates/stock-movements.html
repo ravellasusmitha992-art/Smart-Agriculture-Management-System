@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock movements</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock movements</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/stock-movements.js}" defer></script></head>
 <body><main class="main">
 <header class="topbar"><h1>Stock movements</h1><a th:href="@{/inventory}">Inventory</a></header>
 <section class="panel"><h2 th:text="${item.itemName}"></h2><p>Current quantity: <strong th:text="${item.quantity}"></strong> <span th:text="${item.unit}"></span></p>
-<form th:if="${canWrite}" method="post" th:action="@{/inventory/{id}/movements(id=${item.id})}" class="form-grid">
+<form th:if="${canWrite}" method="post" th:action="@{/inventory/{id}/movements(id=${item.id})}" class="form-grid" data-stock-adjustment th:attr="data-current-stock=${item.quantity}">
 <label>Signed change (positive receipt, negative issue)<input name="delta" type="number" required step="1"></label>
-<label>Reason<input name="reason" required maxlength="200"></label><button class="btn primary">Record movement</button></form></section>
+<label>Reason<input name="reason" required maxlength="200"></label><button class="btn primary">Record movement</button><p data-stock-message role="status" aria-live="polite"></p></form></section>
 <section class="panel"><h2>Adjustment history</h2><p>Only changes recorded through this form appear here.</p>
 <div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Change</th><th>Before</th><th>After</th><th>Unit</th><th>Reason</th></tr></thead><tbody>
 <tr th:each="movement:${history.content}"><td th:text="${movement.recordedAt}"></td><td th:text="${movement.delta}"></td><td th:text="${movement.quantityBefore}"></td><td th:text="${movement.quantityAfter}"></td><td th:text="${movement.unit}"></td><td th:text="${movement.reason}"></td></tr>

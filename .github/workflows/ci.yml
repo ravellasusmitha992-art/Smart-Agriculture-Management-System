@@ -22,4 +22,5 @@ jobs:
           node-version: '22'
       - run: node --check src/main/resources/static/ui.js
       - run: node --check src/main/resources/static/report-filters.js
+      - run: node --check src/main/resources/static/stock-movements.js
       - run: node --test src/test/frontend/*.test.js
