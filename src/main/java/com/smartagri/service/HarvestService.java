@@ -16,12 +16,23 @@ public class HarvestService {
 
     @Transactional
     public Harvest record(String crop, String field, LocalDate date, BigDecimal total, BigDecimal rejected) {
+        return save(null,crop,field,date,total,rejected);
+    }
+    @Transactional
+    public Harvest save(Long id,String crop,String field,LocalDate date,BigDecimal total,BigDecimal rejected) {
         if (date == null || date.isAfter(LocalDate.now())) throw new IllegalArgumentException("Invalid harvest date");
         if (!validWeight(total) || total.signum() == 0 || !validWeight(rejected) || rejected.compareTo(total) > 0) {
             throw new IllegalArgumentException("Rejected weight must be between zero and total weight");
         }
-        return repository.save(new Harvest(InputRules.required(crop,"Crop"), InputRules.required(field,"Field"), date, total, rejected));
+        String cropName=InputRules.required(crop,"Crop");
+        String fieldName=InputRules.required(field,"Field");
+        if (id == null) return repository.save(new Harvest(cropName,fieldName,date,total,rejected));
+        var existing=get(id);
+        existing.revise(cropName,fieldName,date,total,rejected);
+        return repository.save(existing);
     }
+    @Transactional(readOnly=true)
+    public Harvest get(Long id) { return repository.findById(id).orElseThrow(); }
     private boolean validWeight(BigDecimal value) {
         return value != null && value.signum() >= 0 && value.scale() <= 2 && value.compareTo(LIMIT) <= 0;
     }

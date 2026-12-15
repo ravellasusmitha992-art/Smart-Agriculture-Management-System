@@ -17,6 +17,10 @@ public class Harvest {
     protected Harvest() {}
     public Harvest(String cropName, String fieldName, LocalDate harvestDate,
                    BigDecimal totalKg, BigDecimal rejectedKg) {
+        revise(cropName, fieldName, harvestDate, totalKg, rejectedKg);
+    }
+    public void revise(String cropName, String fieldName, LocalDate harvestDate,
+                       BigDecimal totalKg, BigDecimal rejectedKg) {
         this.cropName = cropName;
         this.fieldName = fieldName;
         this.harvestDate = harvestDate;
