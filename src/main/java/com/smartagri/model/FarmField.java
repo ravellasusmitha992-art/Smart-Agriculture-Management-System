@@ -19,6 +19,9 @@ public class FarmField {
     @Column(nullable=false,length=200)
     private String notes;
 
+    // Nullable for fields created before archiving was introduced.
+    private Boolean archived;
+
     protected FarmField() {}
 
     public FarmField(String code,String name,String location,BigDecimal areaHectares,String notes) {
@@ -32,6 +35,9 @@ public class FarmField {
         this.areaHectares=areaHectares;
         this.notes=notes;
     }
+    public boolean isArchived(){return Boolean.TRUE.equals(archived);}
+    public void archive(){archived=true;}
+    public void restore(){archived=false;}
     public Long getId(){return id;}
     public String getCode(){return code;}
     public String getName(){return name;}

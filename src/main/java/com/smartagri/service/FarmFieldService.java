@@ -19,6 +19,15 @@ public class FarmFieldService {
     @Transactional(readOnly=true)
     public FarmField find(Long id){return fields.findById(id).orElseThrow();}
 
+    @Transactional(readOnly=true)
+    public List<FarmField> list(String search,boolean archived){
+        return list(search).stream().filter(field->field.isArchived()==archived).toList();
+    }
+    @Transactional
+    public void setArchived(Long id,boolean archived){
+        var field=find(id);
+        if(archived) field.archive(); else field.restore();
+    }
     @Transactional
     public FarmField create(FieldInput input){
         if(fields.existsByCode(input.code())) throw new IllegalArgumentException("Field code is already registered");
