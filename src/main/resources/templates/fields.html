@@ -19,6 +19,6 @@
 <form class="form-grid" method="get" th:action="@{/fields}"><label>Show <select name="archived"><option value="false" th:selected="${!archived}">Active</option><option value="true" th:selected="${archived}">Retired</option></select></label><label>Code or name <input name="search" th:value="${search}" maxlength="200"></label><button class="btn">Search</button><a th:href="@{/fields}">Clear</a></form>
 <p th:if="${#lists.isEmpty(rows)}">No matching fields.</p>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Area (ha)</th><th>Notes</th><th>Action</th></tr></thead>
-<tbody><tr th:each="field:${rows}"><td th:text="${field.code}"></td><td th:text="${field.name}"></td><td th:text="${field.location}"></td><td th:text="${field.areaHectares}"></td><td th:text="${field.notes}"></td><td><a th:if="${canWrite}" th:href="@{/fields(edit=${field.id})}">Edit</a>
+<tbody><tr th:each="field:${rows}"><td th:text="${field.code}"></td><td><a th:href="@{/fields/{id}/activities(id=${field.id})}" th:text="${field.name}"></a></td><td th:text="${field.location}"></td><td th:text="${field.areaHectares}"></td><td th:text="${field.notes}"></td><td><a th:if="${canWrite}" th:href="@{/fields(edit=${field.id})}">Edit</a>
 <form th:if="${canWrite}" method="post" th:action="@{/fields/{id}/archive(id=${field.id})}"><input type="hidden" name="archived" th:value="${!field.archived}"><button class="btn" th:text="${field.archived ? 'Restore' : 'Archive'}">Archive</button></form></td></tr></tbody></table></div></section>
 </main></body></html>
