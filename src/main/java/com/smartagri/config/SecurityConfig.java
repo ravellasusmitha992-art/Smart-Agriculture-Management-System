@@ -32,7 +32,7 @@ public class SecurityConfig {
 
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/style.css", "/ui.js", "/images/**", "/error").permitAll()
+                .requestMatchers("/login", "/style.css", "/ui.js", "/report-filters.js", "/images/**", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/logout").authenticated()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/**").authenticated()
                 .requestMatchers(org.springframework.http.HttpMethod.HEAD, "/**").authenticated()
