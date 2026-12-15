@@ -11,6 +11,9 @@ public class IrrigationService {
     private final IrrigationRepository repository;
     public IrrigationService(IrrigationRepository repository) { this.repository = repository; }
     public List<Irrigation> list() { return repository.findAllByOrderByWateringDateDescIdDesc(); }
+    public List<Irrigation> between(LocalDate from, LocalDate to) {
+        return repository.findByWateringDateBetweenOrderByWateringDateDescIdDesc(from, to);
+    }
     public Irrigation get(Long id) { return repository.findById(id).orElseThrow(); }
     @Transactional
     public Irrigation save(Long id, String fieldName, LocalDate wateringDate, BigDecimal litres, Integer durationMinutes) {

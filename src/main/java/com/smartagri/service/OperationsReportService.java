@@ -33,8 +33,8 @@ public class OperationsReportService {
         if (from == null || to == null || from.isAfter(to)) {
             throw new IllegalArgumentException("Start date must be on or before end date");
         }
-        var watering = irrigation.list().stream().filter(row -> within(row.getWateringDate(), from, to)).toList();
-        var spending = expenses.list().stream().filter(row -> within(row.getExpenseDate(), from, to)).toList();
+        var watering = irrigation.between(from, to);
+        var spending = expenses.between(from, to);
         long overdue = tasks.findAll().stream().filter(task -> overdue(task, to)).count();
         long low = inventory.findAll().stream().filter(row -> row.isLowStock()).count();
         return new Report(from, to, watering.size(), irrigation.total(watering), spending.size(),
