@@ -17,4 +17,9 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn --batch-mode --no-transfer-progress verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: node --check src/main/resources/static/ui.js
+      - run: node --check src/main/resources/static/report-filters.js
+      - run: node --test src/test/frontend/*.test.js
