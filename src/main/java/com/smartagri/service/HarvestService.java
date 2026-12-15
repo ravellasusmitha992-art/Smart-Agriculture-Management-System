@@ -1,0 +1,34 @@
+package com.smartagri.service;
+import com.smartagri.model.Harvest;
+import com.smartagri.repo.HarvestRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+public class HarvestService {
+    private static final BigDecimal LIMIT = new BigDecimal("999999999999.99");
+    private final HarvestRepository repository;
+    public HarvestService(HarvestRepository repository) { this.repository = repository; }
+    public record Register(List<Harvest> batches, BigDecimal totalKg, BigDecimal marketableKg) {}
+
+    @Transactional
+    public Harvest record(String crop, String field, LocalDate date, BigDecimal total, BigDecimal rejected) {
+        if (date == null || date.isAfter(LocalDate.now())) throw new IllegalArgumentException("Invalid harvest date");
+        if (!validWeight(total) || total.signum() == 0 || !validWeight(rejected) || rejected.compareTo(total) > 0) {
+            throw new IllegalArgumentException("Rejected weight must be between zero and total weight");
+        }
+        return repository.save(new Harvest(InputRules.required(crop,"Crop"), InputRules.required(field,"Field"), date, total, rejected));
+    }
+    private boolean validWeight(BigDecimal value) {
+        return value != null && value.signum() >= 0 && value.scale() <= 2 && value.compareTo(LIMIT) <= 0;
+    }
+    @Transactional(readOnly=true)
+    public Register register(ReportPeriod period) {
+        var rows = repository.findByHarvestDateBetweenOrderByHarvestDateDescIdDesc(period.from(), period.to());
+        return new Register(rows, rows.stream().map(Harvest::getTotalKg).reduce(BigDecimal.ZERO, BigDecimal::add),
+            rows.stream().map(Harvest::getMarketableKg).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+}
