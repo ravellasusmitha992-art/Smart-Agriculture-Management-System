@@ -15,6 +15,7 @@
 <form method="get" th:action="@{/harvests}" class="form-grid">
 <label>From <input type="date" name="from" required th:value="${period.from}"></label>
 <label>To <input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button></form>
+<p><a th:href="@{/api/exports/harvests(from=${period.from},to=${period.to})}">Download CSV</a></p>
 <p>Total kg: <strong th:text="${register.totalKg}"></strong></p><p>Marketable kg: <strong th:text="${register.marketableKg}"></strong></p>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Crop</th><th>Field</th><th>Total kg</th><th>Rejected kg</th><th>Marketable kg</th></tr></thead>
 <tbody><tr th:each="batch : ${register.batches}"><td th:text="${batch.harvestDate}"></td><td th:text="${batch.cropName}"></td><td th:text="${batch.fieldName}"></td><td th:text="${batch.totalKg}"></td><td th:text="${batch.rejectedKg}"></td><td th:text="${batch.marketableKg}"></td></tr></tbody></table></div>
