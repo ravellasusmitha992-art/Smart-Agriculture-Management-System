@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soil observations</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soil observations</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script></head>
 <body><main class="main"><header class="topbar"><h1>Soil observations</h1><a th:href="@{/reports}">Reports</a></header>
 <section class="panel" th:if="${canWrite}"><h2>Record laboratory or field reading</h2><form method="post" th:action="@{/soil-observations}" class="form-grid">
 <label>Field<input name="field" required maxlength="200"></label><label>Sampling date<input type="date" name="date" required></label>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correct sale</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correct sale</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script></head>
 <body><main class="main"><header class="topbar"><h1>Correct sale</h1><a th:href="@{/sales}">Cancel</a></header>
 <section class="panel"><form method="post" th:action="@{/sales/{id}/edit(id=${sale.id})}" class="form-grid">
 <label>Crop<input name="crop" required maxlength="200" th:value="${sale.cropName}"></label>

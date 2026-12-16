@@ -1,5 +1,5 @@
 <!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Field activities | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Field activities | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script></head>
 <body><main class="main"><header class="topbar"><div><h1 th:text="${field.name}">Field</h1><p th:text="${field.code}"></p></div><a th:href="@{/fields}">Fields</a></header>
 <section class="panel" th:if="${canWrite and !field.archived}"><h2>Record work</h2><form class="form-grid" method="post" th:action="@{/fields/{id}/activities(id=${field.id})}">
 <label>Date <input type="date" name="date" required></label><label>Activity <select name="kind"><option>Preparation</option><option>Sowing</option><option>Weeding</option><option>Inspection</option><option>Harvest</option><option>Other</option></select></label>
