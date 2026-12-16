@@ -1,11 +1,13 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {attach} = require('../../main/resources/static/farmer-search.js');
+const {attach, formatFarmerPhone} = require('../../main/resources/static/farmer-search.js');
 
 function setup(farmers, clipboard = {writeText: async () => {}}) {
   const rows = farmers.map(farmer => {
     const data = typeof farmer === 'string' ? {name: farmer} : farmer;
     const copyListeners = {};
+    const rawPhone = data.phone == null ? '' : String(data.phone);
+    const phoneCell = {dataset: {rawPhone}, textContent: rawPhone};
     const copyButton = {
       addEventListener(name, listener) { copyListeners[name] = listener; },
       click() { return copyListeners.click(); }
@@ -13,8 +15,10 @@ function setup(farmers, clipboard = {writeText: async () => {}}) {
     return {
       hidden: false,
       copyButton,
+      phoneCell,
       querySelector(selector) {
         if (selector === 'td') return {textContent: data.name};
+        if (selector === '[data-farmer-phone]') return phoneCell;
         if (selector === '[data-farmer-email]') return data.email == null ? null : {textContent: data.email};
         if (selector === '[data-copy-farmer-email]') return copyButton;
         return null;
@@ -191,4 +195,22 @@ test('shows a message instead of copying missing or empty email addresses', asyn
 
   assert.equal(writeCount, 0);
   assert.equal(copyFeedback.textContent, 'This farmer has no email address to copy.');
+});
+
+test('formats seeded 10-digit farmer phones for display without changing their raw values', () => {
+  const {rows} = setup([
+    {name: 'Ravi Kumar', phone: '9876543210'},
+    {name: 'Lakshmi Devi', phone: '9876501234'}
+  ]);
+
+  assert.deepEqual(rows.map(row => row.phoneCell.textContent), ['98765 43210', '98765 01234']);
+  assert.deepEqual(rows.map(row => row.phoneCell.dataset.rawPhone), ['9876543210', '9876501234']);
+});
+
+test('handles null, empty, short and unexpected phone values safely', () => {
+  assert.equal(formatFarmerPhone(null), '');
+  assert.equal(formatFarmerPhone(''), '');
+  assert.equal(formatFarmerPhone('123'), '123');
+  assert.equal(formatFarmerPhone('+91 9876543210'), '+91 9876543210');
+  assert.equal(formatFarmerPhone('98765-43210 ext 4'), '98765-43210 ext 4');
 });

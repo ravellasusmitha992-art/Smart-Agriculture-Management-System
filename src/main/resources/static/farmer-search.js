@@ -1,8 +1,18 @@
 (function () {
   'use strict';
 
+  function formatFarmerPhone(phone) {
+    if (phone == null) return '';
+    const value = String(phone);
+    return /^\d{10}$/.test(value) ? `${value.slice(0, 5)} ${value.slice(5)}` : value;
+  }
+
   function attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount, copyFeedback, clipboard) {
     const rows = Array.from(tableBody.querySelectorAll('tr'));
+    rows.forEach(row => {
+      const phoneCell = row.querySelector('[data-farmer-phone]');
+      if (phoneCell) phoneCell.textContent = formatFarmerPhone(phoneCell.dataset.rawPhone);
+    });
     const farmerNames = rows.map(row => {
       const nameCell = row.querySelector('td');
       return nameCell ? nameCell.textContent.trim().toLowerCase() : '';
@@ -72,7 +82,7 @@
     update();
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = {attach};
+  if (typeof module !== 'undefined' && module.exports) module.exports = {attach, formatFarmerPhone};
   if (typeof document !== 'undefined') {
     const searchInput = document.querySelector('[data-farmer-search]');
     const tableBody = document.querySelector('[data-farmer-table-body]');
