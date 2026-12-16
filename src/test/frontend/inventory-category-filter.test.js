@@ -10,9 +10,14 @@ function setup(items) {
     const dataset = {};
     if (data.category != null) dataset.category = String(data.category);
     if (data.lowStock != null) dataset.lowStock = String(data.lowStock);
+    const cells = [
+      {textContent: data.itemName == null ? '' : String(data.itemName)},
+      {textContent: data.category == null ? '' : String(data.category)}
+    ];
     return {
       dataset,
-      hidden: false
+      hidden: false,
+      querySelectorAll: selector => selector === 'td' ? cells : []
     };
   });
   const listeners = {};
@@ -24,9 +29,18 @@ function setup(items) {
     checked: false,
     addEventListener(name, listener) { listeners[`low-stock-${name}`] = listener; }
   };
+  const searchInput = {
+    value: '',
+    addEventListener(name, listener) { listeners[`search-${name}`] = listener; },
+    focus() { this.focused = true; }
+  };
+  const clearSearchButton = {
+    disabled: false,
+    addEventListener(name, listener) { listeners[`clear-${name}`] = listener; }
+  };
   const tableBody = {querySelectorAll: selector => selector === 'tr' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(filter, tableBody, emptyMessage, lowStockToggle);
+  attach(filter, tableBody, emptyMessage, lowStockToggle, searchInput, clearSearchButton);
 
   return {
     rows,
@@ -38,6 +52,13 @@ function setup(items) {
     toggleLowStock(checked) {
       lowStockToggle.checked = checked;
       listeners['low-stock-change']();
+    },
+    search(value) {
+      searchInput.value = value;
+      listeners['search-input']();
+    },
+    clearSearch() {
+      listeners['clear-click']();
     }
   };
 }
@@ -172,4 +193,86 @@ test('handles missing or invalid stock flags as not low stock', () => {
 
   assert.deepEqual(rows.map(row => row.hidden), [true, true, true, true]);
   assert.equal(emptyMessage.textContent, 'No low-stock inventory records are available.');
+});
+
+test('searches exact and partial item names instantly', () => {
+  const {rows, search, emptyMessage} = setup([
+    {itemName: 'Urea 46%', category: 'Fertilizer'},
+    {itemName: 'Wheat Seeds', category: 'Seeds'},
+    {itemName: 'Sprayer', category: 'Equipment'}
+  ]);
+
+  search('Urea 46%');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+  search('Wheat');
+  assert.deepEqual(rows.map(row => !row.hidden), [false, true, false]);
+  assert.equal(emptyMessage.hidden, true);
+});
+
+test('searches item names and categories without case sensitivity', () => {
+  const {rows, search} = setup([
+    {itemName: 'Urea 46%', category: 'Fertilizer'},
+    {itemName: 'Wheat Seeds', category: 'Seeds'},
+    {itemName: 'Sprayer', category: 'Equipment'}
+  ]);
+
+  search('UREA');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+  search('fertilizer');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+});
+
+test('clears search while preserving the category and low-stock filters', () => {
+  const {rows, select, toggleLowStock, search, clearSearch} = setup([
+    {itemName: 'Urea', category: 'Fertilizer', lowStock: 'true'},
+    {itemName: 'DAP', category: 'Fertilizer', lowStock: 'true'},
+    {itemName: 'Urea', category: 'Seeds', lowStock: 'true'}
+  ]);
+
+  select('Fertilizer');
+  toggleLowStock(true);
+  search('Urea');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+
+  clearSearch();
+
+  assert.deepEqual(rows.map(row => !row.hidden), [true, true, false]);
+});
+
+test('combines search with the category filter', () => {
+  const {rows, select, search} = setup([
+    {itemName: 'Urea', category: 'Fertilizer'},
+    {itemName: 'Urea', category: 'Other'},
+    {itemName: 'DAP', category: 'Fertilizer'}
+  ]);
+
+  select('Fertilizer');
+  search('Urea');
+
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+});
+
+test('combines search with the low-stock toggle', () => {
+  const {rows, toggleLowStock, search} = setup([
+    {itemName: 'Urea', category: 'Fertilizer', lowStock: 'true'},
+    {itemName: 'Urea', category: 'Other', lowStock: 'false'},
+    {itemName: 'DAP', category: 'Fertilizer', lowStock: 'true'}
+  ]);
+
+  search('Urea');
+  toggleLowStock(true);
+
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+});
+
+test('shows an empty state for unmatched searches and empty inventory lists', () => {
+  const noMatch = setup([{itemName: 'Urea', category: 'Fertilizer'}]);
+  noMatch.search('Wheat');
+  assert.equal(noMatch.emptyMessage.hidden, false);
+  assert.equal(noMatch.emptyMessage.textContent, 'No inventory records match "Wheat".');
+
+  const empty = setup([]);
+  empty.search('Wheat');
+  assert.equal(empty.emptyMessage.hidden, false);
+  assert.equal(empty.emptyMessage.textContent, 'No inventory records are available.');
 });

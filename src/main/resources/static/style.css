@@ -622,6 +622,27 @@ textarea:focus-visible {
   margin-bottom: 16px;
 }
 
+.inventory-search-field {
+  display: flex;
+  width: min(100%, 280px);
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.inventory-search-clear {
+  border-color: #dce6de;
+  background: #fff;
+  color: var(--green-800);
+}
+
+.inventory-search-clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .inventory-low-stock-filter {
   display: flex;
   min-height: 42px;
@@ -1295,6 +1316,14 @@ tbody tr:hover {
   .inventory-filter-controls {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .inventory-search-field {
+    width: 100%;
+  }
+
+  .inventory-search-clear {
+    align-self: flex-start;
   }
 
   .inventory-low-stock-filter {
