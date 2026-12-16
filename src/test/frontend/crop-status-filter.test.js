@@ -3,10 +3,16 @@ const assert = require('node:assert/strict');
 const {attach} = require('../../main/resources/static/crop-status-filter.js');
 
 function setup(crops) {
-  const rows = crops.map(crop => ({
-    dataset: typeof crop === 'string' ? {status: crop} : crop,
-    hidden: false
-  }));
+  const rows = crops.map(crop => {
+    const data = typeof crop === 'string' ? {status: crop} : crop;
+    return {
+      dataset: data,
+      hidden: false,
+      querySelector(selector) {
+        return selector === 'td' ? {textContent: data.name || ''} : null;
+      }
+    };
+  });
   const listeners = {};
   const filter = {
     value: '',
@@ -16,17 +22,28 @@ function setup(crops) {
     value: '',
     addEventListener(name, listener) { listeners[`season-${name}`] = listener; }
   };
+  const searchInput = {
+    value: '',
+    addEventListener(name, listener) { listeners[`search-${name}`] = listener; },
+    focus() { this.focused = true; }
+  };
+  const clearSearchButton = {
+    disabled: false,
+    addEventListener(name, listener) { listeners[`clear-${name}`] = listener; }
+  };
   const cropCounts = ['Planned', 'Growing', 'Harvested'].map(status => ({
     dataset: {cropCount: status},
     textContent: '0'
   }));
   const tableBody = {querySelectorAll: selector => selector === '[data-status]' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(filter, tableBody, emptyMessage, seasonFilter, cropCounts);
+  attach(filter, tableBody, emptyMessage, seasonFilter, cropCounts, searchInput, clearSearchButton);
   return {
     rows,
     emptyMessage,
     cropCounts,
+    searchInput,
+    clearSearchButton,
     select(status) {
       filter.value = status;
       listeners.change();
@@ -34,6 +51,13 @@ function setup(crops) {
     selectSeason(season) {
       seasonFilter.value = season;
       listeners['season-change']();
+    },
+    search(value) {
+      searchInput.value = value;
+      listeners['search-input']();
+    },
+    clearSearch() {
+      listeners['clear-click']();
     }
   };
 }
@@ -137,5 +161,72 @@ test('counts all rendered crops by status independently of active filters', () =
   assert.deepEqual(cropCounts.map(count => count.textContent), allCounts);
   select('Growing');
   selectSeason('Kharif');
+  assert.deepEqual(cropCounts.map(count => count.textContent), allCounts);
+});
+
+test('searches exact and partial crop names case-insensitively', () => {
+  const {rows, search, emptyMessage} = setup([
+    {name: 'Tomato', status: 'Growing', season: 'Kharif'},
+    {name: 'Sweet Potato', status: 'Planned', season: 'Rabi'},
+    {name: 'Corn', status: 'Harvested', season: 'Summer'}
+  ]);
+
+  search('Tomato');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+  search('pot');
+  assert.deepEqual(rows.map(row => !row.hidden), [false, true, false]);
+  search('CORN');
+  assert.deepEqual(rows.map(row => !row.hidden), [false, false, true]);
+  assert.equal(emptyMessage.hidden, true);
+});
+
+test('clears the search and restores rows matching the other active filters', () => {
+  const {rows, select, selectSeason, search, clearSearch, searchInput, clearSearchButton} = setup([
+    {name: 'Tomato', status: 'Growing', season: 'Kharif'},
+    {name: 'Potato', status: 'Growing', season: 'Rabi'},
+    {name: 'Corn', status: 'Planned', season: 'Kharif'}
+  ]);
+
+  select('Growing');
+  selectSeason('Kharif');
+  search('Tomato');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+  assert.equal(clearSearchButton.disabled, false);
+
+  clearSearch();
+
+  assert.equal(searchInput.value, '');
+  assert.equal(searchInput.focused, true);
+  assert.equal(clearSearchButton.disabled, true);
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false]);
+});
+
+test('shows a helpful empty state when no crop name matches the search', () => {
+  const {rows, search, emptyMessage} = setup([
+    {name: 'Tomato', status: 'Growing', season: 'Kharif'}
+  ]);
+
+  search('Carrot');
+
+  assert.equal(rows[0].hidden, true);
+  assert.equal(emptyMessage.hidden, false);
+  assert.equal(emptyMessage.textContent, 'No crops match crop name "Carrot".');
+});
+
+test('combines search, season and status without changing all-record status counts', () => {
+  const {rows, select, selectSeason, search, cropCounts} = setup([
+    {name: 'Tomato', status: 'Growing', season: 'Kharif'},
+    {name: 'Tomato Cherry', status: 'Planned', season: 'Kharif'},
+    {name: 'Tomato', status: 'Growing', season: 'Rabi'},
+    {name: 'Potato', status: 'Growing', season: 'Kharif'},
+    {name: 'Corn', status: 'Harvested', season: 'Summer'}
+  ]);
+  const allCounts = ['1', '3', '1'];
+
+  search('tomato');
+  selectSeason('Kharif');
+  select('Growing');
+
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false, false, false]);
   assert.deepEqual(cropCounts.map(count => count.textContent), allCounts);
 });
