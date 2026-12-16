@@ -500,6 +500,16 @@ textarea:focus-visible {
   margin: 5px 0 0;
 }
 
+.crop-status-filter {
+  display: flex;
+  width: min(100%, 220px);
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .panel-head > a {
   color: var(--green-700);
   font-size: 12px;
@@ -1110,6 +1120,15 @@ tbody tr:hover {
 }
 
 @media (max-width: 620px) {
+  .crop-records-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .crop-status-filter {
+    width: 100%;
+  }
+
   .login-bg {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
