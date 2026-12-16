@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock movements</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/stock-movements.js}" defer></script><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock movements</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/stock-movements.js}" defer></script><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script><script th:src="@{/table-column-sort.js}" defer></script></head>
 <body><main class="main">
 <header class="topbar"><h1>Stock movements</h1><a th:href="@{/inventory}">Inventory</a></header>
 <section class="panel"><h2 th:text="${item.itemName}"></h2><p>Current quantity: <strong th:text="${item.quantity}"></strong> <span th:text="${item.unit}"></span></p>
