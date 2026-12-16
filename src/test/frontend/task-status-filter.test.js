@@ -6,13 +6,27 @@ const supportedStatuses = ['Pending', 'In Progress', 'Completed'];
 const supportedPriorities = ['Low', 'Medium', 'High'];
 
 function setup(records) {
-  const rows = records.map(record => ({
-    dataset: {
-      ...(record.status == null ? {} : {status: record.status}),
-      ...(record.priority == null ? {} : {priority: record.priority})
-    },
-    hidden: false
-  }));
+  const rows = records.map(record => {
+    const overdueIndicator = {hidden: true};
+    const classes = new Set();
+    return {
+      dataset: {
+        ...(record.status == null ? {} : {status: record.status}),
+        ...(record.priority == null ? {} : {priority: record.priority}),
+        ...(record.dueDate == null ? {} : {dueDate: record.dueDate})
+      },
+      classList: {
+        toggle(name, active) {
+          if (active) classes.add(name);
+          else classes.delete(name);
+        }
+      },
+      querySelector: selector => selector === '[data-overdue-indicator]' ? overdueIndicator : null,
+      overdueIndicator,
+      classes,
+      hidden: false
+    };
+  });
   const listeners = {};
   const statusFilter = {value: '', addEventListener(name, listener) { listeners.status = listener; }};
   const priorityFilter = {value: '', addEventListener(name, listener) { listeners.priority = listener; }};
@@ -32,6 +46,19 @@ function setup(records) {
       listeners.priority();
     }
   };
+}
+
+function localDate(date) {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function dateOffset(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return localDate(date);
 }
 
 test('filters tasks by every supported status', () => {
@@ -157,4 +184,67 @@ test('handles missing and unexpected priority values safely', () => {
   selectPriority('High');
   assert.deepEqual(rows.map(row => row.hidden), [true, true, true, true]);
   assert.equal(emptyMessage.textContent, 'No tasks match priority "High".');
+});
+
+test('highlights past-due Pending and In Progress tasks with an accessible indicator', () => {
+  const {rows} = setup([
+    {status: 'Pending', dueDate: dateOffset(-1)},
+    {status: 'In Progress', dueDate: dateOffset(-2)}
+  ]);
+
+  for (const row of rows) {
+    assert.equal(row.classes.has('overdue-task'), true);
+    assert.equal(row.overdueIndicator.hidden, false);
+  }
+});
+
+test('does not highlight a past-due Completed task', () => {
+  const {rows} = setup([{status: 'Completed', dueDate: dateOffset(-1)}]);
+
+  assert.equal(rows[0].classes.has('overdue-task'), false);
+  assert.equal(rows[0].overdueIndicator.hidden, true);
+});
+
+test('does not highlight tasks due today or in the future', () => {
+  const {rows} = setup([
+    {status: 'Pending', dueDate: dateOffset(0)},
+    {status: 'In Progress', dueDate: dateOffset(1)}
+  ]);
+
+  for (const row of rows) {
+    assert.equal(row.classes.has('overdue-task'), false);
+    assert.equal(row.overdueIndicator.hidden, true);
+  }
+});
+
+test('ignores missing and invalid due dates', () => {
+  const {rows} = setup([
+    {status: 'Pending'},
+    {status: 'Pending', dueDate: ''},
+    {status: 'In Progress', dueDate: 'invalid-date'},
+    {status: 'Pending', dueDate: '2026-02-30'}
+  ]);
+
+  for (const row of rows) {
+    assert.equal(row.classes.has('overdue-task'), false);
+    assert.equal(row.overdueIndicator.hidden, true);
+  }
+});
+
+test('keeps overdue indicators correct while status and priority filters change', () => {
+  const {rows, selectStatus, selectPriority} = setup([
+    {status: 'Pending', priority: 'High', dueDate: dateOffset(-1)},
+    {status: 'In Progress', priority: 'High', dueDate: dateOffset(-1)},
+    {status: 'Completed', priority: 'High', dueDate: dateOffset(-1)},
+    {status: 'Pending', priority: 'Low', dueDate: dateOffset(-1)}
+  ]);
+
+  selectStatus('In Progress');
+  selectPriority('High');
+  assert.deepEqual(rows.map(row => !row.hidden), [false, true, false, false]);
+  assert.deepEqual(rows.map(row => !row.overdueIndicator.hidden), [true, true, false, true]);
+
+  selectStatus('');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, true, true, false]);
+  assert.deepEqual(rows.map(row => !row.overdueIndicator.hidden), [true, true, false, true]);
 });
