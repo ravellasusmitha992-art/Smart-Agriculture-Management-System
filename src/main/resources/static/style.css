@@ -984,6 +984,50 @@ td {
   text-underline-offset: 3px;
 }
 
+.delete-confirmation {
+  width: min(440px, calc(100% - 32px));
+  max-width: 440px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  box-shadow: 0 18px 54px rgba(18, 38, 25, 0.22);
+}
+
+.delete-confirmation::backdrop {
+  background: rgba(16, 36, 23, 0.55);
+}
+
+.delete-confirmation h2 {
+  margin: 0 0 10px;
+  font: 700 18px/1.35 Manrope, 'Segoe UI', sans-serif;
+}
+
+.delete-confirmation p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.delete-confirm-button {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.delete-confirm-button:hover {
+  border-color: #963a3a;
+  background: #963a3a;
+}
+
 .tag {
   display: inline-flex;
   min-height: 24px;
