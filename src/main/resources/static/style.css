@@ -830,6 +830,13 @@ footer span {
   transform: translateY(-1px);
 }
 
+form[aria-busy="true"] button:disabled,
+form[aria-busy="true"] input[type="submit"]:disabled,
+form[aria-busy="true"] input[type="image"]:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
 .primary {
   background: var(--green-700);
   color: #fff;
