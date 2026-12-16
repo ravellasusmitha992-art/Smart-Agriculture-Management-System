@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  function attach(searchInput, tableBody, emptyMessage, clearSearchButton) {
+  function attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount) {
     const rows = Array.from(tableBody.querySelectorAll('tr'));
     const farmerNames = rows.map(row => {
       const nameCell = row.querySelector('td');
@@ -17,6 +17,13 @@
         row.hidden = normalizedSearchTerm !== '' && !farmerNames[index].includes(normalizedSearchTerm);
         if (!row.hidden) visibleCount += 1;
       });
+
+      if (recordCount) {
+        const farmerLabel = rows.length === 1 ? 'farmer' : 'farmers';
+        recordCount.textContent = searchTerm === ''
+          ? `${rows.length} ${farmerLabel} total`
+          : `Showing ${visibleCount} of ${rows.length} farmers`;
+      }
 
       emptyMessage.hidden = visibleCount > 0;
       clearSearchButton.disabled = searchTerm === '';
@@ -42,8 +49,9 @@
     const tableBody = document.querySelector('[data-farmer-table-body]');
     const emptyMessage = document.querySelector('[data-farmer-empty-message]');
     const clearSearchButton = document.querySelector('[data-farmer-search-clear]');
+    const recordCount = document.querySelector('[data-farmer-record-count]');
     if (searchInput && tableBody && emptyMessage && clearSearchButton) {
-      attach(searchInput, tableBody, emptyMessage, clearSearchButton);
+      attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount);
     }
   }
 })();
