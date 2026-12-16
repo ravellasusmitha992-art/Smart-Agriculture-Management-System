@@ -1,36 +1,48 @@
 (function () {
   'use strict';
 
-  function attach(filter, tableBody, emptyMessage) {
+  function attach(statusFilter, priorityFilter, tableBody, emptyMessage) {
     const rows = Array.from(tableBody.querySelectorAll('tr'));
 
     const update = () => {
-      const selectedStatus = filter.value || '';
+      const selectedStatus = statusFilter.value || '';
+      const selectedPriority = priorityFilter.value || '';
       let visibleCount = 0;
 
       rows.forEach(row => {
         const status = row.dataset.status || '';
-        row.hidden = selectedStatus !== '' && status !== selectedStatus;
+        const priority = row.dataset.priority || '';
+        row.hidden = (selectedStatus !== '' && status !== selectedStatus)
+          || (selectedPriority !== '' && priority !== selectedPriority);
         if (!row.hidden) visibleCount += 1;
       });
 
       emptyMessage.hidden = visibleCount > 0;
       if (visibleCount === 0) {
-        emptyMessage.textContent = rows.length === 0
-          ? 'No task records are available.'
-          : `No tasks match the status "${selectedStatus}".`;
+        if (rows.length === 0) {
+          emptyMessage.textContent = 'No task records are available.';
+        } else {
+          const activeFilters = [];
+          if (selectedStatus !== '') activeFilters.push(`status "${selectedStatus}"`);
+          if (selectedPriority !== '') activeFilters.push(`priority "${selectedPriority}"`);
+          emptyMessage.textContent = `No tasks match ${activeFilters.join(' and ')}.`;
+        }
       }
     };
 
-    filter.addEventListener('change', update);
+    statusFilter.addEventListener('change', update);
+    priorityFilter.addEventListener('change', update);
     update();
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = {attach};
   if (typeof document !== 'undefined') {
-    const filter = document.querySelector('[data-task-status-filter]');
+    const statusFilter = document.querySelector('[data-task-status-filter]');
+    const priorityFilter = document.querySelector('[data-task-priority-filter]');
     const tableBody = document.querySelector('[data-task-table-body]');
     const emptyMessage = document.querySelector('[data-task-empty-message]');
-    if (filter && tableBody && emptyMessage) attach(filter, tableBody, emptyMessage);
+    if (statusFilter && priorityFilter && tableBody && emptyMessage) {
+      attach(statusFilter, priorityFilter, tableBody, emptyMessage);
+    }
   }
 })();
