@@ -500,7 +500,14 @@ textarea:focus-visible {
   margin: 5px 0 0;
 }
 
-.crop-status-filter {
+.crop-record-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.crop-status-filter,
+.crop-season-filter {
   display: flex;
   width: min(100%, 220px);
   flex-direction: column;
@@ -1125,7 +1132,12 @@ tbody tr:hover {
     flex-direction: column;
   }
 
-  .crop-status-filter {
+  .crop-record-filters {
+    flex-direction: column;
+  }
+
+  .crop-status-filter,
+  .crop-season-filter {
     width: 100%;
   }
 

@@ -58,15 +58,26 @@
     <section class="panel">
       <div class="panel-head crop-records-head">
         <h3>Crop records</h3>
-        <label class="crop-status-filter" for="crop-status-filter">
-          Filter by status
-          <select id="crop-status-filter" data-crop-status-filter>
-            <option value="">All Statuses</option>
-            <option value="Planned">Planned</option>
-            <option value="Growing">Growing</option>
-            <option value="Harvested">Harvested</option>
-          </select>
-        </label>
+        <div class="crop-record-filters">
+          <label class="crop-season-filter" for="crop-season-filter">
+            Filter by season
+            <select id="crop-season-filter" data-crop-season-filter>
+              <option value="">All Seasons</option>
+              <option value="Kharif">Kharif</option>
+              <option value="Rabi">Rabi</option>
+              <option value="Summer">Summer</option>
+            </select>
+          </label>
+          <label class="crop-status-filter" for="crop-status-filter">
+            Filter by status
+            <select id="crop-status-filter" data-crop-status-filter>
+              <option value="">All Statuses</option>
+              <option value="Planned">Planned</option>
+              <option value="Growing">Growing</option>
+              <option value="Harvested">Harvested</option>
+            </select>
+          </label>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -74,7 +85,7 @@
             <tr><th>Crop</th><th>Season</th><th>Sowing date</th><th>Status</th><th>Farmer</th><th>Action</th></tr>
           </thead>
           <tbody data-crop-table-body>
-            <tr th:each="x:${items}" th:attr="data-status=${x.status}">
+            <tr th:each="x:${items}" th:attr="data-status=${x.status},data-season=${x.season}">
               <td th:text="${x.name}"></td>
               <td th:text="${x.season}"></td>
               <td th:text="${x.sowingDate}"></td>

@@ -2,22 +2,33 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {attach} = require('../../main/resources/static/crop-status-filter.js');
 
-function setup(statuses) {
-  const rows = statuses.map(status => ({dataset: {status}, hidden: false}));
+function setup(crops) {
+  const rows = crops.map(crop => ({
+    dataset: typeof crop === 'string' ? {status: crop} : crop,
+    hidden: false
+  }));
   const listeners = {};
   const filter = {
     value: '',
     addEventListener(name, listener) { listeners[name] = listener; }
   };
+  const seasonFilter = {
+    value: '',
+    addEventListener(name, listener) { listeners[`season-${name}`] = listener; }
+  };
   const tableBody = {querySelectorAll: selector => selector === '[data-status]' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(filter, tableBody, emptyMessage);
+  attach(filter, tableBody, emptyMessage, seasonFilter);
   return {
     rows,
     emptyMessage,
     select(status) {
       filter.value = status;
       listeners.change();
+    },
+    selectSeason(season) {
+      seasonFilter.value = season;
+      listeners['season-change']();
     }
   };
 }
@@ -56,13 +67,53 @@ test('shows a helpful message when there are no matching crops', () => {
 });
 
 test('handles an empty crop list and restores its empty-list message', () => {
-  const {rows, select, emptyMessage} = setup([]);
+  const {rows, select, selectSeason, emptyMessage} = setup([]);
 
   assert.equal(emptyMessage.hidden, false);
   assert.equal(emptyMessage.textContent, 'No crop records are available.');
   select('Growing');
+  selectSeason('Summer');
   assert.equal(emptyMessage.textContent, 'No crop records are available.');
+  selectSeason('');
   select('');
   assert.equal(rows.length, 0);
   assert.equal(emptyMessage.hidden, false);
+});
+
+test('filters each season and All Seasons preserves the selected status', () => {
+  const crops = [
+    {status: 'Growing', season: 'Kharif'},
+    {status: 'Planned', season: 'Kharif'},
+    {status: 'Growing', season: 'Rabi'},
+    {status: 'Growing', season: 'Summer'}
+  ];
+  const {rows, select, selectSeason, emptyMessage} = setup(crops);
+
+  for (const season of ['Kharif', 'Rabi', 'Summer']) {
+    selectSeason(season);
+    const visibleRows = rows.filter(row => !row.hidden);
+    assert.ok(visibleRows.length > 0);
+    assert.ok(visibleRows.every(row => row.dataset.season === season));
+  }
+
+  select('Growing');
+  selectSeason('Kharif');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, false, false]);
+
+  selectSeason('');
+  assert.deepEqual(rows.map(row => !row.hidden), [true, false, true, true]);
+  assert.equal(emptyMessage.hidden, true);
+});
+
+test('shows a combined empty-state message when season and status do not match', () => {
+  const {rows, select, selectSeason, emptyMessage} = setup([
+    {status: 'Planned', season: 'Kharif'}
+  ]);
+
+  select('Growing');
+  selectSeason('Kharif');
+
+  assert.equal(rows[0].hidden, true);
+  assert.equal(emptyMessage.hidden, false);
+  assert.equal(emptyMessage.textContent, 'No crops match the season "Kharif" and status "Growing".');
 });
