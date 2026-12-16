@@ -1,4 +1,4 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suppliers | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suppliers | SmartAgri</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/character-counter.js}" defer></script><script th:src="@{/table-column-sort.js}" defer></script></head>
 <body><main class="main"><header class="topbar"><h1>Suppliers</h1><a th:href="@{/inventory}">Inventory</a></header>
 <section class="panel" th:if="${canWrite}"><h2 th:text="${editing != null ? 'Edit supplier' : 'Register supplier'}">Register supplier</h2><form class="form-grid" method="post" th:action="@{/suppliers}">
 <input type="hidden" name="id" th:value="${editing != null ? editing.id : null}"><label>Code <input name="code" maxlength="40" required th:readonly="${editing != null}" th:value="${editing != null ? editing.code : null}"></label>
