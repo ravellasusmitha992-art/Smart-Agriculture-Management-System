@@ -1209,6 +1209,37 @@ td {
   box-shadow: 0 3px 12px rgba(20, 83, 45, 0.04);
 }
 
+.login-card .password-input-control {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.login-card .password-input-control input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+
+.password-toggle {
+  min-width: 64px;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d7eadb;
+  border-radius: 9px;
+  background: var(--green-50);
+  color: var(--green-800);
+  cursor: pointer;
+  font: 700 12px/1.2 'DM Sans', 'Segoe UI', Arial, sans-serif;
+}
+
+.password-toggle:hover {
+  border-color: var(--green-700);
+  background: #e8f5e9;
+}
+
 .full {
   width: 100%;
   min-height: 49px;
@@ -1468,6 +1499,10 @@ tbody tr:hover {
   .login-card select, .login-card input {
     min-height: 44px;
     font-size: 12px;
+  }
+
+  .password-toggle {
+    min-height: 44px;
   }
 
   .layout {
