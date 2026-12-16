@@ -6,6 +6,7 @@
   <title>Crops | SmartAgri</title>
   <link rel="stylesheet" th:href="@{/style.css}">
   <script th:src="@{/crop-status-filter.js}" defer></script>
+  <script th:src="@{/delete-confirmation.js}" defer></script>
 </head>
 <body>
 <div class="layout">
@@ -114,7 +115,7 @@
               <td th:text="${x.farmerName}"></td>
               <td>
                 <a th:if="${canWrite}" th:href="@{/crops(edit=${x.id})}">Edit</a>
-                <form th:if="${canWrite}" method="post" th:action="@{'/crops/delete/'+${x.id}}">
+                <form th:if="${canWrite}" method="post" data-confirm-delete th:attr="data-delete-name=${x.name}" th:action="@{'/crops/delete/'+${x.id}}">
                   <button class="delete" type="submit">Delete</button>
                 </form>
               </td>
@@ -126,5 +127,13 @@
     </section>
   </main>
 </div>
+<dialog class="delete-confirmation" data-delete-confirmation aria-labelledby="delete-confirmation-title" aria-describedby="delete-confirmation-message">
+  <h2 id="delete-confirmation-title">Confirm deletion</h2>
+  <p id="delete-confirmation-message" data-delete-confirmation-message></p>
+  <div class="delete-confirmation-actions">
+    <button class="btn" type="button" data-delete-cancel>Cancel</button>
+    <button class="btn delete-confirm-button" type="button" data-delete-confirm>Confirm Delete</button>
+  </div>
+</dialog>
 </body>
 </html>
