@@ -1,8 +1,22 @@
 (function () {
   'use strict';
 
-  function attach(filter, tableBody, emptyMessage, seasonFilter) {
+  function attach(filter, tableBody, emptyMessage, seasonFilter, cropCounts) {
     const rows = Array.from(tableBody.querySelectorAll('[data-status]'));
+    const statusCounts = new Map([
+      ['Planned', 0],
+      ['Growing', 0],
+      ['Harvested', 0]
+    ]);
+    rows.forEach(row => {
+      if (statusCounts.has(row.dataset.status)) {
+        statusCounts.set(row.dataset.status, statusCounts.get(row.dataset.status) + 1);
+      }
+    });
+    (cropCounts || []).forEach(count => {
+      count.textContent = String(statusCounts.get(count.dataset.cropCount) || 0);
+    });
+
     const update = () => {
       const selectedStatus = filter.value;
       const selectedSeason = seasonFilter ? seasonFilter.value : '';
@@ -39,6 +53,7 @@
     const seasonFilter = document.querySelector('[data-crop-season-filter]');
     const tableBody = document.querySelector('[data-crop-table-body]');
     const emptyMessage = document.querySelector('[data-crop-empty-message]');
-    if (filter && tableBody && emptyMessage) attach(filter, tableBody, emptyMessage, seasonFilter);
+    const cropCounts = Array.from(document.querySelectorAll('[data-crop-count]'));
+    if (filter && tableBody && emptyMessage) attach(filter, tableBody, emptyMessage, seasonFilter, cropCounts);
   }
 })();

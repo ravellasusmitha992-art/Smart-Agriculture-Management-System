@@ -506,6 +506,33 @@ textarea:focus-visible {
   gap: 12px;
 }
 
+.crop-status-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.crop-status-count {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--green-50);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.crop-status-count strong {
+  color: var(--green-900);
+  font: 700 18px/1.2 Manrope, 'Segoe UI', sans-serif;
+}
+
 .crop-status-filter,
 .crop-season-filter {
   display: flex;
