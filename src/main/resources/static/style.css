@@ -604,7 +604,8 @@ textarea:focus-visible {
 
 .crop-status-filter,
 .crop-season-filter,
-.inventory-category-filter {
+.inventory-category-filter,
+.task-status-filter {
   display: flex;
   width: min(100%, 220px);
   flex-direction: column;
@@ -1336,7 +1337,8 @@ tbody tr:hover {
 
   .crop-status-filter,
   .crop-season-filter,
-  .inventory-category-filter {
+  .inventory-category-filter,
+  .task-status-filter {
     width: 100%;
   }
 
