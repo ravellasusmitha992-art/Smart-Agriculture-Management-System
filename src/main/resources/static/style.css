@@ -614,6 +614,33 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
+.inventory-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.inventory-low-stock-filter {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.inventory-low-stock-filter input {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green-700);
+}
+
 .panel-head > a {
   color: var(--green-700);
   font-size: 12px;
@@ -1263,6 +1290,15 @@ tbody tr:hover {
   .crop-season-filter,
   .inventory-category-filter {
     width: 100%;
+  }
+
+  .inventory-filter-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .inventory-low-stock-filter {
+    align-self: flex-start;
   }
 
   .login-bg {
