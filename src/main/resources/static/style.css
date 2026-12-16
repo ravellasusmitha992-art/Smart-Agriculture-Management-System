@@ -589,6 +589,19 @@ textarea:focus-visible {
   opacity: 0.6;
 }
 
+.farmer-email-copy {
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--green-700);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.farmer-email-copy:hover {
+  text-decoration: underline;
+}
+
 .crop-status-filter,
 .crop-season-filter {
   display: flex;

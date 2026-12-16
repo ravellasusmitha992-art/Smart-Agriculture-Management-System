@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  function attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount) {
+  function attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount, copyFeedback, clipboard) {
     const rows = Array.from(tableBody.querySelectorAll('tr'));
     const farmerNames = rows.map(row => {
       const nameCell = row.querySelector('td');
@@ -40,6 +40,35 @@
       update();
       searchInput.focus();
     });
+
+    rows.forEach(row => {
+      const copyButton = row.querySelector('[data-copy-farmer-email]');
+      if (!copyButton) return;
+
+      copyButton.addEventListener('click', async () => {
+        const emailCell = row.querySelector('[data-farmer-email]');
+        const email = emailCell ? emailCell.textContent.trim() : '';
+        if (email === '') {
+          copyFeedback.textContent = 'This farmer has no email address to copy.';
+          copyFeedback.hidden = false;
+          return;
+        }
+        if (!clipboard || typeof clipboard.writeText !== 'function') {
+          copyFeedback.textContent = 'Clipboard access is unavailable. Please copy the email manually.';
+          copyFeedback.hidden = false;
+          return;
+        }
+
+        try {
+          await clipboard.writeText(email);
+          copyFeedback.textContent = 'Email copied';
+        } catch (error) {
+          copyFeedback.textContent = 'Could not copy email. Please copy it manually.';
+        }
+        copyFeedback.hidden = false;
+      });
+    });
+
     update();
   }
 
@@ -50,8 +79,10 @@
     const emptyMessage = document.querySelector('[data-farmer-empty-message]');
     const clearSearchButton = document.querySelector('[data-farmer-search-clear]');
     const recordCount = document.querySelector('[data-farmer-record-count]');
-    if (searchInput && tableBody && emptyMessage && clearSearchButton) {
-      attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount);
+    const copyFeedback = document.querySelector('[data-farmer-copy-feedback]');
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : null;
+    if (searchInput && tableBody && emptyMessage && clearSearchButton && copyFeedback) {
+      attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount, copyFeedback, clipboard);
     }
   }
 })();
