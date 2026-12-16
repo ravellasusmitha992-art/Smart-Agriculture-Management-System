@@ -16,12 +16,17 @@ function setup(crops) {
     value: '',
     addEventListener(name, listener) { listeners[`season-${name}`] = listener; }
   };
+  const cropCounts = ['Planned', 'Growing', 'Harvested'].map(status => ({
+    dataset: {cropCount: status},
+    textContent: '0'
+  }));
   const tableBody = {querySelectorAll: selector => selector === '[data-status]' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(filter, tableBody, emptyMessage, seasonFilter);
+  attach(filter, tableBody, emptyMessage, seasonFilter, cropCounts);
   return {
     rows,
     emptyMessage,
+    cropCounts,
     select(status) {
       filter.value = status;
       listeners.change();
@@ -67,10 +72,11 @@ test('shows a helpful message when there are no matching crops', () => {
 });
 
 test('handles an empty crop list and restores its empty-list message', () => {
-  const {rows, select, selectSeason, emptyMessage} = setup([]);
+  const {rows, select, selectSeason, emptyMessage, cropCounts} = setup([]);
 
   assert.equal(emptyMessage.hidden, false);
   assert.equal(emptyMessage.textContent, 'No crop records are available.');
+  assert.deepEqual(cropCounts.map(count => count.textContent), ['0', '0', '0']);
   select('Growing');
   selectSeason('Summer');
   assert.equal(emptyMessage.textContent, 'No crop records are available.');
@@ -116,4 +122,20 @@ test('shows a combined empty-state message when season and status do not match',
   assert.equal(rows[0].hidden, true);
   assert.equal(emptyMessage.hidden, false);
   assert.equal(emptyMessage.textContent, 'No crops match the season "Kharif" and status "Growing".');
+});
+
+test('counts all rendered crops by status independently of active filters', () => {
+  const {cropCounts, select, selectSeason} = setup([
+    {status: 'Planned', season: 'Kharif'},
+    {status: 'Planned', season: 'Rabi'},
+    {status: 'Growing', season: 'Kharif'},
+    {status: 'Growing', season: 'Summer'},
+    {status: 'Harvested', season: 'Rabi'}
+  ]);
+  const allCounts = ['2', '2', '1'];
+
+  assert.deepEqual(cropCounts.map(count => count.textContent), allCounts);
+  select('Growing');
+  selectSeason('Kharif');
+  assert.deepEqual(cropCounts.map(count => count.textContent), allCounts);
 });
