@@ -1,14 +1,37 @@
 (function () {
   'use strict';
 
-  function attach(filter, tableBody, emptyMessage, lowStockToggle, searchInput, clearSearchButton) {
+  function attach(filter, tableBody, emptyMessage, lowStockToggle, searchInput, clearSearchButton, summary) {
     const rows = Array.from(tableBody.querySelectorAll('tr'));
     const searchableValues = rows.map(row => Array.from(row.querySelectorAll('td'))
       .slice(0, 2)
       .map(cell => (cell.textContent || '').trim().toLowerCase())
       .join(' '));
 
+    const updateSummary = () => {
+      if (!summary || !summary.recordCount || !summary.quantityTotals || !summary.lowStockCount) return;
+      summary.recordCount.textContent = String(rows.length);
+      summary.lowStockCount.textContent = String(rows.filter(row => row.dataset.lowStock === 'true').length);
+
+      const quantityTotals = new Map();
+      rows.forEach(row => {
+        const quantityValue = row.dataset.quantity;
+        const unit = (row.dataset.unit || '').trim();
+        if (quantityValue == null || quantityValue.trim() === '' || unit === '') return;
+
+        const quantity = Number(quantityValue);
+        if (!Number.isSafeInteger(quantity) || quantity < 0) return;
+        quantityTotals.set(unit, (quantityTotals.get(unit) || 0) + quantity);
+      });
+
+      summary.quantityTotals.textContent = Array.from(quantityTotals.entries())
+        .sort(([firstUnit], [secondUnit]) => firstUnit.localeCompare(secondUnit))
+        .map(([unit, quantity]) => `${quantity} ${unit}`)
+        .join(', ') || 'No stock quantities recorded';
+    };
+
     const update = () => {
+      updateSummary();
       const selectedCategory = filter.value;
       const lowStockOnly = lowStockToggle ? lowStockToggle.checked : false;
       const searchQuery = searchInput ? searchInput.value.trim() : '';
@@ -65,8 +88,13 @@
     const emptyMessage = document.querySelector('[data-inventory-empty-message]');
     const searchInput = document.querySelector('[data-inventory-search]');
     const clearSearchButton = document.querySelector('[data-inventory-search-clear]');
+    const summary = {
+      recordCount: document.querySelector('[data-inventory-total-records]'),
+      quantityTotals: document.querySelector('[data-inventory-quantity-totals]'),
+      lowStockCount: document.querySelector('[data-inventory-low-stock-count]')
+    };
     if (filter && tableBody && emptyMessage) {
-      attach(filter, tableBody, emptyMessage, lowStockToggle, searchInput, clearSearchButton);
+      attach(filter, tableBody, emptyMessage, lowStockToggle, searchInput, clearSearchButton, summary);
     }
   }
 })();
