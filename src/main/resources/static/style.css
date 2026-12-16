@@ -561,6 +561,34 @@ textarea:focus-visible {
   opacity: 0.6;
 }
 
+.farmer-search-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.farmer-search-field {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.farmer-search-clear {
+  border-color: #dce6de;
+  background: #fff;
+  color: var(--green-800);
+}
+
+.farmer-search-clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .crop-status-filter,
 .crop-season-filter {
   display: flex;
@@ -1201,6 +1229,19 @@ tbody tr:hover {
   }
 
   .crop-search-clear {
+    align-self: flex-start;
+  }
+
+  .farmer-search-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .farmer-search-field {
+    width: 100%;
+  }
+
+  .farmer-search-clear {
     align-self: flex-start;
   }
 
