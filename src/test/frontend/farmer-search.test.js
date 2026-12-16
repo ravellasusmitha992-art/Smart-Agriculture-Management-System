@@ -19,14 +19,16 @@ function setup(names) {
     disabled: false,
     addEventListener(name, listener) { listeners[`clear-${name}`] = listener; }
   };
+  const recordCount = {textContent: ''};
   const tableBody = {querySelectorAll: selector => selector === 'tr' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(searchInput, tableBody, emptyMessage, clearSearchButton);
+  attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount);
 
   return {
     rows,
     searchInput,
     clearSearchButton,
+    recordCount,
     emptyMessage,
     search(value) {
       searchInput.value = value;
@@ -89,12 +91,37 @@ test('shows a helpful message when no farmer name matches', () => {
 });
 
 test('handles an empty farmer list gracefully', () => {
-  const {rows, search, clearSearchButton, emptyMessage} = setup([]);
+  const {rows, search, clearSearchButton, emptyMessage, recordCount} = setup([]);
 
   assert.equal(rows.length, 0);
+  assert.equal(recordCount.textContent, '0 farmers total');
   assert.equal(emptyMessage.hidden, false);
   assert.equal(emptyMessage.textContent, 'No farmer records are available.');
   search('Asha');
+  assert.equal(recordCount.textContent, 'Showing 0 of 0 farmers');
   assert.equal(emptyMessage.textContent, 'No farmer records are available.');
   assert.equal(clearSearchButton.disabled, false);
+});
+
+test('shows total records and updates the count as the search changes', () => {
+  const {recordCount, search} = setup(['Asha Devi', 'Ravi Kumar', 'Meera Patel']);
+
+  assert.equal(recordCount.textContent, '3 farmers total');
+
+  search('Kum');
+  assert.equal(recordCount.textContent, 'Showing 1 of 3 farmers');
+
+  search('No match');
+  assert.equal(recordCount.textContent, 'Showing 0 of 3 farmers');
+});
+
+test('restores the total count after clearing the search', () => {
+  const {search, clearSearch, recordCount} = setup(['Asha Devi', 'Ravi Kumar']);
+
+  search('Ravi');
+  assert.equal(recordCount.textContent, 'Showing 1 of 2 farmers');
+
+  clearSearch();
+
+  assert.equal(recordCount.textContent, '2 farmers total');
 });
