@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harvest register</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harvest register</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script><script th:src="@{/form-submit-guard.js}" defer></script><script th:src="@{/character-counter.js}" defer></script><script th:src="@{/table-column-sort.js}" defer></script></head>
 <body><main class="main">
 <header class="topbar"><h1>Harvest register</h1><a th:href="@{/dashboard}">Dashboard</a></header>
 <section class="panel"><h2 th:text="${editing != null ? 'Correct harvest' : 'Record harvest'}">Record harvest</h2>

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harvest quality</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harvest quality</title><link rel="stylesheet" th:href="@{/style.css}"><script th:src="@{/report-filters.js}" defer></script><script th:src="@{/table-column-sort.js}" defer></script></head>
 <body><main class="main"><header class="topbar"><h1>Harvest quality</h1><a th:href="@{/harvests}">Harvest register</a></header>
 <section class="panel"><form method="get" th:action="@{/yield-quality}" class="form-grid" data-report-filter>
 <label>From<input type="date" name="from" required th:value="${period.from}"></label><label>To<input type="date" name="to" required th:value="${period.to}"></label><button class="btn">Filter</button><p data-range-message role="status"></p></form></section>

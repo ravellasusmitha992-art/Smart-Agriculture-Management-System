@@ -1732,3 +1732,35 @@ button.delete { background: transparent; border: 0; cursor: pointer; font: inher
   white-space: nowrap;
   width: 1px;
 }
+.table-sort-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 6px;
+  padding: 0;
+  text-align: inherit;
+}
+.table-sort-button::after {
+  color: #64756a;
+  content: "↕";
+  font-size: 12px;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+th[aria-sort="ascending"] .table-sort-button::after {
+  content: "↑";
+  opacity: 1;
+}
+th[aria-sort="descending"] .table-sort-button::after {
+  content: "↓";
+  opacity: 1;
+}
+.table-sort-button:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #2e7d32;
+  outline-offset: 3px;
+}
