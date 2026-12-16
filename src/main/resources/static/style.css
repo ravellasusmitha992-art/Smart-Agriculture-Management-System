@@ -533,6 +533,34 @@ textarea:focus-visible {
   font: 700 18px/1.2 Manrope, 'Segoe UI', sans-serif;
 }
 
+.crop-search-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.crop-search-field {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.crop-search-clear {
+  border-color: #dce6de;
+  background: #fff;
+  color: var(--green-800);
+}
+
+.crop-search-clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .crop-status-filter,
 .crop-season-filter {
   display: flex;
@@ -1161,6 +1189,19 @@ tbody tr:hover {
 
   .crop-record-filters {
     flex-direction: column;
+  }
+
+  .crop-search-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .crop-search-field {
+    width: 100%;
+  }
+
+  .crop-search-clear {
+    align-self: flex-start;
   }
 
   .crop-status-filter,
