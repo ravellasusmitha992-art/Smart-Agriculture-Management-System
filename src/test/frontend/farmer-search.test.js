@@ -2,13 +2,25 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {attach} = require('../../main/resources/static/farmer-search.js');
 
-function setup(names) {
-  const rows = names.map(name => ({
-    hidden: false,
-    querySelector(selector) {
-      return selector === 'td' ? {textContent: name} : null;
-    }
-  }));
+function setup(farmers, clipboard = {writeText: async () => {}}) {
+  const rows = farmers.map(farmer => {
+    const data = typeof farmer === 'string' ? {name: farmer} : farmer;
+    const copyListeners = {};
+    const copyButton = {
+      addEventListener(name, listener) { copyListeners[name] = listener; },
+      click() { return copyListeners.click(); }
+    };
+    return {
+      hidden: false,
+      copyButton,
+      querySelector(selector) {
+        if (selector === 'td') return {textContent: data.name};
+        if (selector === '[data-farmer-email]') return data.email == null ? null : {textContent: data.email};
+        if (selector === '[data-copy-farmer-email]') return copyButton;
+        return null;
+      }
+    };
+  });
   const listeners = {};
   const searchInput = {
     value: '',
@@ -22,7 +34,8 @@ function setup(names) {
   const recordCount = {textContent: ''};
   const tableBody = {querySelectorAll: selector => selector === 'tr' ? rows : []};
   const emptyMessage = {hidden: true, textContent: ''};
-  attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount);
+  const copyFeedback = {hidden: true, textContent: ''};
+  attach(searchInput, tableBody, emptyMessage, clearSearchButton, recordCount, copyFeedback, clipboard);
 
   return {
     rows,
@@ -30,6 +43,7 @@ function setup(names) {
     clearSearchButton,
     recordCount,
     emptyMessage,
+    copyFeedback,
     search(value) {
       searchInput.value = value;
       listeners.input();
@@ -124,4 +138,57 @@ test('restores the total count after clearing the search', () => {
   clearSearch();
 
   assert.equal(recordCount.textContent, '2 farmers total');
+});
+
+test('copies the email belonging to each farmer row', async () => {
+  const copiedEmails = [];
+  const clipboard = {writeText: async email => copiedEmails.push(email)};
+  const {rows} = setup([
+    {name: 'Asha Devi', email: 'asha@example.test'},
+    {name: 'Ravi Kumar', email: 'ravi@example.test'}
+  ], clipboard);
+
+  await rows[0].copyButton.click();
+  await rows[1].copyButton.click();
+
+  assert.deepEqual(copiedEmails, ['asha@example.test', 'ravi@example.test']);
+});
+
+test('shows success feedback after copying an email', async () => {
+  const {rows, copyFeedback} = setup([
+    {name: 'Asha Devi', email: 'asha@example.test'}
+  ]);
+
+  await rows[0].copyButton.click();
+
+  assert.equal(copyFeedback.hidden, false);
+  assert.equal(copyFeedback.textContent, 'Email copied');
+});
+
+test('shows an error message when the clipboard API fails', async () => {
+  const clipboard = {writeText: async () => { throw new Error('Permission denied'); }};
+  const {rows, copyFeedback} = setup([
+    {name: 'Asha Devi', email: 'asha@example.test'}
+  ], clipboard);
+
+  await rows[0].copyButton.click();
+
+  assert.equal(copyFeedback.hidden, false);
+  assert.equal(copyFeedback.textContent, 'Could not copy email. Please copy it manually.');
+});
+
+test('shows a message instead of copying missing or empty email addresses', async () => {
+  let writeCount = 0;
+  const clipboard = {writeText: async () => { writeCount += 1; }};
+  const {rows, copyFeedback} = setup([
+    {name: 'Asha Devi'},
+    {name: 'Ravi Kumar', email: '   '}
+  ], clipboard);
+
+  await rows[0].copyButton.click();
+  assert.equal(copyFeedback.textContent, 'This farmer has no email address to copy.');
+  await rows[1].copyButton.click();
+
+  assert.equal(writeCount, 0);
+  assert.equal(copyFeedback.textContent, 'This farmer has no email address to copy.');
 });
