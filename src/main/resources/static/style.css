@@ -956,6 +956,14 @@ tbody tr {
   transition: background 130ms ease;
 }
 
+tbody tr.overdue-task td {
+  background: #fff7f6;
+}
+
+tbody tr.overdue-task td:first-child {
+  box-shadow: inset 3px 0 #ae4644;
+}
+
 tbody tr:hover {
   background: #f8fbf8;
 }
@@ -1006,6 +1014,14 @@ td {
   border-color: #f0d7d5;
   background: #fff0ef;
   color: #ae4644;
+}
+
+.overdue-indicator {
+  margin-left: 8px;
+}
+
+.overdue-indicator[hidden] {
+  display: none;
 }
 
 .success {
